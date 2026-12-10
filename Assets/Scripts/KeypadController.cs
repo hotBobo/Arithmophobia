@@ -93,6 +93,15 @@ public class KeypadController : MonoBehaviour
         RefreshAllStates();
 
     }
+    public void OnClearPressed()
+    {
+        currentTokens.Clear();
+        isNewEquation = true;
+        equationDisplay.text = "";
+        hand.UnspendAll();
+        RefreshAllStates();
+    }
+    // Update if buttons are spent and display text to match the tokens
     void RefreshAllStates()
     {
         for(int i = 0; i < operandButtons.Length; ++i)
@@ -109,6 +118,7 @@ public class KeypadController : MonoBehaviour
         currentAnsDisplay.text = "CurrentAns: " + round.CurrentAns;
         subsLeftDisplay.text = "Submissions Left: " + round.SubmissionsLeft;
     }
+    // Add text to equation display, if newEquation then replace text
     void AppendToDisplay(string text)
     {
         if (isNewEquation)
@@ -119,4 +129,3 @@ public class KeypadController : MonoBehaviour
         else equationDisplay.text += text;
     }
 }
-
