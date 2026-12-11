@@ -11,17 +11,25 @@ public class Round
         TargetScore = target;
         SubmissionsLeft = submissions;
     }
-    public RoundStatus UpdateSubmit(double submit)
+    // Updates the CurrentAns to submit
+    // and decrements SubmissionsLeft
+    // Requires Status = InProgress
+    public void UpdateSubmit(double submit)
     {
-        if (Status != RoundStatus.InProgress)
-            return Status;
+        if (Status != RoundStatus.InProgress) return;
         CurrentAns = submit;
         --SubmissionsLeft;
+    }
+    // Checks if CurrentAns is >= TargetScore 
+    // and changes Status respectively
+    // Requires Status = InProgress
+    public void UpdateStatus()
+    {
+        if (Status != RoundStatus.InProgress) return;
         if (CurrentAns >= TargetScore)
-            return Status = RoundStatus.Won;
-        else if (SubmissionsLeft <= 0)
-            return Status = RoundStatus.Lost;
-        return Status;
+            Status = RoundStatus.Won;
+        else
+            Status = RoundStatus.Lost;
     }
     public double TargetScore {get; private set;}
     public double CurrentAns {get; private set;} = 0;

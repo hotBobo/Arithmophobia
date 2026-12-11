@@ -7,10 +7,10 @@ public class KeypadController : MonoBehaviour
 {
     public TMP_Text equationDisplay, targetScoreDisplay, currentAnsDisplay, subsLeftDisplay;
     public Button[] operatorButtons, operandButtons;
-    KeyHand hand;
-    Round round;
-    bool isNewEquation = true; // Flag to indicate if a new equation is being entered
-    List<Token> currentTokens = new List<Token>();
+    private KeyHand hand;
+    private Round round;
+    private bool isNewEquation = true; // Flag to indicate if a new equation is being entered
+    private List<Token> currentTokens = new List<Token>();
 
     void Start()
     {
@@ -71,16 +71,10 @@ public class KeypadController : MonoBehaviour
         EvaluationResult result = EquationEvaluator.EvaluateTokens(currentTokens, round.CurrentAns);
         if (result.Status == EvaluationStatus.Success)
         {
-            RoundStatus status = round.UpdateSubmit(result.Value);
-            if (status != RoundStatus.InProgress)
-            {
-                if (status == RoundStatus.Lost)
-                {
-                    // Lost GPA
-                }
-                // Go to shop
-            }
+            round.UpdateSubmit(result.Value);
             equationDisplay.text = "Result: " + result.Value;
+            if (round.SubmissionsLeft <= 0)
+                EndRound();
         }
         else 
         {
@@ -93,13 +87,37 @@ public class KeypadController : MonoBehaviour
         RefreshAllStates();
 
     }
+    public void OnTurnInPressed()
+    {
+        if (round.Status != RoundStatus.InProgress) return;
+        EndRound();
+    }
     public void OnClearPressed()
     {
+        if (round.Status != RoundStatus.InProgress) return;
         currentTokens.Clear();
         isNewEquation = true;
         equationDisplay.text = "";
         hand.UnspendAll();
         RefreshAllStates();
+    }
+    // End the round and make TurnIn checks
+    // Assumes Status is InProgress to start
+    void EndRound()
+    {
+        round.UpdateStatus();
+        if (round.Status == RoundStatus.Lost)
+        {
+            // Lost GPA
+            Debug.Log("Lost GPA");
+        }
+        else if (round.Status == RoundStatus.Won)
+        {
+            // Gain GPA
+            Debug.Log("Gain GPA");
+        } 
+        else Debug.LogError("Round Status cannot be inProgress after round end");
+        // Go to shop
     }
     // Update if buttons are spent and display text to match the tokens
     void RefreshAllStates()
