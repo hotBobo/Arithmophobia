@@ -40,7 +40,6 @@ public struct GPAChange
                 break;
             default:
                 throw new System.ArgumentOutOfRangeException("Unknown BonusType");
-
         }
     }
     public readonly BonusType Type;
@@ -74,7 +73,7 @@ public static class GPACalculator
     }
 
     // Calculate added GPA based on list GPAChanges
-    public static decimal CalculateAddedGPAChange(List<GPAChange> GPAChanges)
+    public static decimal CalculateInitialGPAChange(List<GPAChange> GPAChanges)
     {
         decimal addedChange = 0;
         foreach(GPAChange change in GPAChanges)

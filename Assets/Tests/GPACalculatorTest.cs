@@ -20,7 +20,7 @@ public class GPACalculatorTest
 
         Assert.AreEqual(1, changes.Count);
         Assert.AreEqual(1, CountOf(changes, BonusType.PassedTest));
-        Assert.AreEqual(0.20m, GPACalculator.CalculateAddedGPAChange(changes));
+        Assert.AreEqual(0.20m, GPACalculator.CalculateInitialGPAChange(changes));
     }
 
     [Test]
@@ -31,7 +31,7 @@ public class GPACalculatorTest
         Assert.AreEqual(1, CountOf(changes, BonusType.PassedTest));
         Assert.AreEqual(1, CountOf(changes, BonusType.ExactScore));
         Assert.AreEqual(0, CountOf(changes, BonusType.DoubleScore));
-        Assert.AreEqual(0.50m, GPACalculator.CalculateAddedGPAChange(changes));
+        Assert.AreEqual(0.50m, GPACalculator.CalculateInitialGPAChange(changes));
     }
 
     [Test]
@@ -59,7 +59,7 @@ public class GPACalculatorTest
 
         Assert.AreEqual(1, CountOf(changes, BonusType.DoubleScore));
         Assert.AreEqual(0, CountOf(changes, BonusType.ExactScore));
-        Assert.AreEqual(0.40m, GPACalculator.CalculateAddedGPAChange(changes));
+        Assert.AreEqual(0.40m, GPACalculator.CalculateInitialGPAChange(changes));
     }
 
     [Test]
@@ -84,7 +84,7 @@ public class GPACalculatorTest
         var changes = GPACalculator.GetGPAChanges(12, 10, 2, true);
 
         Assert.AreEqual(2, CountOf(changes, BonusType.UnusedSubmission));
-        Assert.AreEqual(0.30m, GPACalculator.CalculateAddedGPAChange(changes));
+        Assert.AreEqual(0.30m, GPACalculator.CalculateInitialGPAChange(changes));
     }
 
     [Test]
@@ -93,7 +93,7 @@ public class GPACalculatorTest
         var changes = GPACalculator.GetGPAChanges(10, 10, 3, true);
 
         // 0.20 passed + 0.30 exact + 3 * 0.05 unused
-        Assert.AreEqual(0.65m, GPACalculator.CalculateAddedGPAChange(changes));
+        Assert.AreEqual(0.65m, GPACalculator.CalculateInitialGPAChange(changes));
     }
 
     [Test]
@@ -103,7 +103,7 @@ public class GPACalculatorTest
 
         Assert.AreEqual(1, changes.Count);
         Assert.AreEqual(1, CountOf(changes, BonusType.FailedTest));
-        Assert.AreEqual(-0.50m, GPACalculator.CalculateAddedGPAChange(changes));
+        Assert.AreEqual(-0.50m, GPACalculator.CalculateInitialGPAChange(changes));
     }
 
     [Test]
@@ -119,7 +119,7 @@ public class GPACalculatorTest
     [Test]
     public void EmptyList_AddsUpToZero()
     {
-        Assert.AreEqual(0m, GPACalculator.CalculateAddedGPAChange(new List<GPAChange>()));
+        Assert.AreEqual(0m, GPACalculator.CalculateInitialGPAChange(new List<GPAChange>()));
     }
 
     // --- CalculateFinalGPAChange: test type multiplier and rounding ---
@@ -186,7 +186,7 @@ public class GPACalculatorTest
     public void FinalWithPlainWinAndOneUnusedSubmission_IsRoundedAwayFromZero()
     {
         var changes = GPACalculator.GetGPAChanges(12, 10, 1, true);
-        decimal added = GPACalculator.CalculateAddedGPAChange(changes);
+        decimal added = GPACalculator.CalculateInitialGPAChange(changes);
 
         Assert.AreEqual(0.25m, added);
         Assert.AreEqual(0.33m, GPACalculator.CalculateFinalGPAChange(added, TestType.Final));
@@ -196,7 +196,7 @@ public class GPACalculatorTest
     public void ExamLoss_ScalesAndRoundsThePenalty()
     {
         var changes = GPACalculator.GetGPAChanges(3, 10, 0, false);
-        decimal added = GPACalculator.CalculateAddedGPAChange(changes);
+        decimal added = GPACalculator.CalculateInitialGPAChange(changes);
 
         // -0.50 * 1.15 = -0.575, which rounds away from zero to -0.58.
         Assert.AreEqual(-0.58m, GPACalculator.CalculateFinalGPAChange(added, TestType.Exam));

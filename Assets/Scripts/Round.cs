@@ -25,8 +25,8 @@ public class Round
         CurrentAns = submit;
         --SubmissionsLeft;
     }
-    // Checks if CurrentAns is >= TargetScore 
-    // and changes Status respectively
+    // Checks if CurrentAns is >= TargetScore and
+    // changes Status respectively, ending the round
     // Requires Status = InProgress
     public void UpdateStatus()
     {
