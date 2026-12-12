@@ -4,6 +4,11 @@ public enum RoundStatus
     Won,
     Lost
 }
+
+public static class Tolerance
+{
+    public const double Margin = 0.000001;
+}
 public class Round
 {
     public Round(double target, int submissions)
@@ -26,7 +31,7 @@ public class Round
     public void UpdateStatus()
     {
         if (Status != RoundStatus.InProgress) return;
-        if (CurrentAns >= TargetScore)
+        if (CurrentAns >= TargetScore - Tolerance.Margin)
             Status = RoundStatus.Won;
         else
             Status = RoundStatus.Lost;

@@ -29,12 +29,12 @@ public class KeyHand
     {
         operatorPool = MathPool.CreateDefaultOperators(rng);
         operandPool = MathPool.CreateDefaultOperands(rng);
-        operatorHand = new List<KeySlot>(operatorHandSize);
-        operandHand = new List<KeySlot>(operandHandSize);
+        operatorHand = new List<KeySlot>(OperatorHandSize);
+        operandHand = new List<KeySlot>(OperandHandSize);
         
-        for(int i = 0; i < operatorHandSize; ++i)
+        for(int i = 0; i < OperatorHandSize; ++i)
             operatorHand.Add(new KeySlot(operatorPool.DrawKey()));
-        for(int i = 0; i < operandHandSize; ++i)
+        for(int i = 0; i < OperandHandSize; ++i)
             operandHand.Add(new KeySlot(operandPool.DrawKey()));
     }
     public Token GetOperator(int slot)
@@ -76,10 +76,10 @@ public class KeyHand
         foreach(KeySlot key in operandHand)
             key.UnSpend();
     }
+    public int OperatorHandSize {get; private set;} = 2;
+    public int OperandHandSize {get; private set;} = 6;
     private List<KeySlot> operatorHand;
     private List<KeySlot> operandHand;
     private MathPool operatorPool;
     private MathPool operandPool;
-    public int operatorHandSize {get; private set;} = 2;
-    public int operandHandSize {get; private set;} = 6;
 }

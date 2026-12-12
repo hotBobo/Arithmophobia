@@ -81,7 +81,7 @@ public class MathPool
         temp.AddKey(Token.CreateOperator("-"), 2);
         return temp;
     }
-    private List<WeightedEntry> weightedKeys;
+    private readonly List<WeightedEntry> weightedKeys;
     private int totalWeight = 0;
-    System.Random rng;
+    private readonly System.Random rng;
 }

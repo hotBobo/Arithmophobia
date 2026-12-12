@@ -7,12 +7,12 @@ public class KeyHandTest
     {
         var hand = new KeyHand(new System.Random(1));
 
-        for (int i = 0; i < hand.operandHandSize; ++i)
+        for (int i = 0; i < hand.OperandHandSize; ++i)
         {
             Assert.AreEqual(TokenType.Number, hand.GetOperand(i).Type);
             Assert.IsFalse(hand.IsOperandSpent(i));
         }
-        for (int i = 0; i < hand.operatorHandSize; ++i)
+        for (int i = 0; i < hand.OperatorHandSize; ++i)
         {
             Assert.AreEqual(TokenType.Operator, hand.GetOperator(i).Type);
             Assert.IsFalse(hand.IsOperatorSpent(i));
@@ -25,9 +25,9 @@ public class KeyHandTest
         var a = new KeyHand(new System.Random(5));
         var b = new KeyHand(new System.Random(5));
 
-        for (int i = 0; i < a.operandHandSize; ++i)
+        for (int i = 0; i < a.OperandHandSize; ++i)
             Assert.AreEqual(a.GetOperand(i), b.GetOperand(i));
-        for (int i = 0; i < a.operatorHandSize; ++i)
+        for (int i = 0; i < a.OperatorHandSize; ++i)
             Assert.AreEqual(a.GetOperator(i), b.GetOperator(i));
     }
 
@@ -38,9 +38,9 @@ public class KeyHandTest
 
         hand.SpendOperand(2);
 
-        for (int i = 0; i < hand.operandHandSize; ++i)
+        for (int i = 0; i < hand.OperandHandSize; ++i)
             Assert.AreEqual(i == 2, hand.IsOperandSpent(i));
-        for (int i = 0; i < hand.operatorHandSize; ++i)
+        for (int i = 0; i < hand.OperatorHandSize; ++i)
             Assert.IsFalse(hand.IsOperatorSpent(i));
     }
 
@@ -51,9 +51,9 @@ public class KeyHandTest
 
         hand.SpendOperator(1);
 
-        for (int i = 0; i < hand.operatorHandSize; ++i)
+        for (int i = 0; i < hand.OperatorHandSize; ++i)
             Assert.AreEqual(i == 1, hand.IsOperatorSpent(i));
-        for (int i = 0; i < hand.operandHandSize; ++i)
+        for (int i = 0; i < hand.OperandHandSize; ++i)
             Assert.IsFalse(hand.IsOperandSpent(i));
     }
 
@@ -67,9 +67,9 @@ public class KeyHandTest
 
         hand.Refresh();
 
-        for (int i = 0; i < hand.operandHandSize; ++i)
+        for (int i = 0; i < hand.OperandHandSize; ++i)
             Assert.IsFalse(hand.IsOperandSpent(i));
-        for (int i = 0; i < hand.operatorHandSize; ++i)
+        for (int i = 0; i < hand.OperatorHandSize; ++i)
             Assert.IsFalse(hand.IsOperatorSpent(i));
     }
 
@@ -77,8 +77,8 @@ public class KeyHandTest
     public void Refresh_LeavesUnspentKeysUnchanged()
     {
         var hand = new KeyHand(new System.Random(1));
-        Token[] operands = new Token[hand.operandHandSize];
-        Token[] operators = new Token[hand.operatorHandSize];
+        Token[] operands = new Token[hand.OperandHandSize];
+        Token[] operators = new Token[hand.OperatorHandSize];
         for (int i = 0; i < operands.Length; ++i) operands[i] = hand.GetOperand(i);
         for (int i = 0; i < operators.Length; ++i) operators[i] = hand.GetOperator(i);
 
@@ -96,14 +96,14 @@ public class KeyHandTest
     public void Refresh_KeepsKeyKinds()
     {
         var hand = new KeyHand(new System.Random(1));
-        for (int i = 0; i < hand.operandHandSize; ++i) hand.SpendOperand(i);
-        for (int i = 0; i < hand.operatorHandSize; ++i) hand.SpendOperator(i);
+        for (int i = 0; i < hand.OperandHandSize; ++i) hand.SpendOperand(i);
+        for (int i = 0; i < hand.OperatorHandSize; ++i) hand.SpendOperator(i);
 
         hand.Refresh();
 
-        for (int i = 0; i < hand.operandHandSize; ++i)
+        for (int i = 0; i < hand.OperandHandSize; ++i)
             Assert.AreEqual(TokenType.Number, hand.GetOperand(i).Type);
-        for (int i = 0; i < hand.operatorHandSize; ++i)
+        for (int i = 0; i < hand.OperatorHandSize; ++i)
             Assert.AreEqual(TokenType.Operator, hand.GetOperator(i).Type);
     }
 
@@ -111,8 +111,8 @@ public class KeyHandTest
     public void UnspendAll_RestoresKeysWithoutRedrawing()
     {
         var hand = new KeyHand(new System.Random(1));
-        Token[] operands = new Token[hand.operandHandSize];
-        Token[] operators = new Token[hand.operatorHandSize];
+        Token[] operands = new Token[hand.OperandHandSize];
+        Token[] operators = new Token[hand.OperatorHandSize];
         for (int i = 0; i < operands.Length; ++i) operands[i] = hand.GetOperand(i);
         for (int i = 0; i < operators.Length; ++i) operators[i] = hand.GetOperator(i);
         hand.SpendOperand(1);
