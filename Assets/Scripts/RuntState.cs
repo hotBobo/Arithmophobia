@@ -4,18 +4,31 @@ public enum RunStatus { InProgress, GameOver, Graduated }
 
 public struct TestSettings
 {
-    public TestSettings(double target, int submissions, int gradeLevel)
+    public TestSettings(int gradeLevel, TestType testType)
     {
-        Target = target;
-        Submissions = submissions;
-        GradeLevel = gradeLevel;
+        CurrentTestType = testType;
+        double testMult = CurrentTestType switch
+        {
+            TestType.Quiz => 1,
+            TestType.Exam => 1.5,
+            TestType.Final => 2,
+            _ => throw new System.ArgumentOutOfRangeException("Unknown TestType"),
+        };
+        TargetAnswer = gradeLevel * BaseVal * testMult;
     }
-    public double Target;
-    public int Submissions;
-    public int GradeLevel;
+    public TestType GetIncrementedTestType()
+    {
+        int count = System.Enum.GetValues(typeof(TestType)).Length;
+        return (TestType)((int)(CurrentTestType + 1) % count); // Goofy ahh wrap around
+    }
+    public TestType CurrentTestType { get; private set; }
+    public double TargetAnswer { get; private set; }
+    private const double BaseVal = 10;
 }
 
 // Everything the result screen will need to show
+// Split up so that we can show separate text 
+// calculating the score for the player to see
 public struct RoundResult
 {
     public List<GPAChange> Changes;
@@ -27,48 +40,67 @@ public struct RoundResult
 public class RunState
 {
     // State of Run
+    public int MaxSubmissions { get; private set; }
+    public int GradeLevel { get; private set; }
     public decimal CurrentGPA { get; private set; }
-    public TestType CurrentTestType { get; private set; }
     public KeyHand CurrentHand { get; private set; }
     public RunStatus CurrentStatus { get; private set; }
     public TestSettings CurrentTestSettings { get; private set; }
     private Round activeRound;
     
-    public RunState(decimal startingGPA, double startingTarget, int startingSubmissions, int startingGradeLevel = 5, System.Random rng = null)
+    public RunState(decimal startingGPA, int startingSubmissions, int startingGradeLevel = 1, TestType startingTestType = TestType.Quiz, System.Random rng = null)
     {
+        MaxSubmissions = startingSubmissions;
+        GradeLevel = startingGradeLevel;
         CurrentGPA = startingGPA;
-        CurrentTestType = TestType.Quiz;
         CurrentHand = new KeyHand(rng);
         CurrentStatus = RunStatus.InProgress;
-        CurrentTestSettings = new TestSettings(startingTarget, startingSubmissions, startingGradeLevel);
+        CurrentTestSettings = new TestSettings(GradeLevel, startingTestType);
     }
     
     // Actions
-    // Create a new Round CurrentTestSettings Target and Submissions
+
+    // Create and returns a new Round based on 
+    // CurrentTestSettings Target and Submissions
     public Round StartRound()
     {
-        if (CurrentStatus != RunStatus.InProgress) throw new System.InvalidOperationException("Round Started while Game Over");
-        return activeRound = new Round(CurrentTestSettings.Target, CurrentTestSettings.Submissions);
+        if (CurrentStatus == RunStatus.GameOver) throw new System.InvalidOperationException("Round Started while Game Over");
+        return activeRound = new Round(CurrentTestSettings.TargetAnswer, MaxSubmissions);
     }
-
+    // Ends the Round, setting activeRound to null,
+    // and returning a RoundResult with GPA Changes
     public RoundResult EndRound(Round round)
     {
         if (round != activeRound) throw new System.ArgumentException("Wrong Round Open");
         round.UpdateStatus(); // End round and update status
+        // Create an fill in RoundResult
         RoundResult ActiveRoundResult = new RoundResult();
-        ActiveRoundResult.Changes = GPACalculator.GetGPAChanges(round.CurrentAns, round.TargetScore, round.SubmissionsLeft, round.Status == RoundStatus.Won);
+        ActiveRoundResult.Passed = round.Status == RoundStatus.Won;
+        ActiveRoundResult.Changes = GPACalculator.GetGPAChanges(round.CurrentAns, round.TargetScore, round.SubmissionsLeft, ActiveRoundResult.Passed);
         ActiveRoundResult.InitialChange = GPACalculator.CalculateInitialGPAChange(ActiveRoundResult.Changes);
-        ActiveRoundResult.FinalChange = GPACalculator.CalculateFinalGPAChange(ActiveRoundResult.InitialChange, CurrentTestType);
+        ActiveRoundResult.FinalChange = GPACalculator.CalculateFinalGPAChange(ActiveRoundResult.InitialChange, CurrentTestSettings.CurrentTestType);
+        // Final RunState changes
         CurrentGPA += ActiveRoundResult.FinalChange;
         activeRound = null;
-        if (CurrentTestType == TestType.Final && CurrentGPA < ProbationGPA)
-            CurrentStatus = RunStatus.GameOver;
-        if (CurrentTestSettings.GradeLevel == 12 && CurrentTestType == TestType.Final)
-            CurrentStatus = RunStatus.Graduated;
-        else CurrentTestType++;
+
+        // Win/Lose Checks
+        if (CurrentTestSettings.CurrentTestType == TestType.Final)
+        {
+            if (CurrentGPA < ProbationGPA)
+            {
+                CurrentStatus = ActiveRoundResult.RunStatus = RunStatus.GameOver;
+                return ActiveRoundResult;
+            }
+            if (GradeLevel == FinalGradeLevel)
+                CurrentStatus = ActiveRoundResult.RunStatus = RunStatus.Graduated;
+            ++GradeLevel;
+        }
+        // Get new testSettings
+        CurrentTestSettings = new TestSettings(GradeLevel, CurrentTestSettings.GetIncrementedTestType());
         return ActiveRoundResult;
     }
 
     // Constants
-    decimal ProbationGPA = 2.00m;
+    const decimal ProbationGPA = 2.00m;
+    const int FinalGradeLevel = 12;
 }

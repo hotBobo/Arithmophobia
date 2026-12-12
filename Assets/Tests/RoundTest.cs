@@ -108,6 +108,29 @@ public class RoundTest
     }
 
     [Test]
+    public void UpdateStatus_JustBelowTargetWithinTolerance_Wins()
+    {
+        // Floating-point noise should not turn an exact answer into a loss.
+        var round = new Round(10, 3);
+        round.UpdateSubmit(10 - Tolerance.Margin / 2);
+
+        round.UpdateStatus();
+
+        Assert.AreEqual(RoundStatus.Won, round.Status);
+    }
+
+    [Test]
+    public void UpdateStatus_BelowTargetBeyondTolerance_Loses()
+    {
+        var round = new Round(10, 3);
+        round.UpdateSubmit(10 - Tolerance.Margin * 10);
+
+        round.UpdateStatus();
+
+        Assert.AreEqual(RoundStatus.Lost, round.Status);
+    }
+
+    [Test]
     public void AfterRoundEnds_UpdateStatusIsIgnored()
     {
         var round = new Round(10, 3);
