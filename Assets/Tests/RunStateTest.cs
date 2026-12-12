@@ -9,7 +9,7 @@ public class RunStateTest
     {
         Round round = run.StartRound();
         round.UpdateSubmit(answer);
-        return run.EndRound(round);
+        return run.EndRound();
     }
 
     // 1.5x the target: above it, but neither exact nor double.
@@ -136,7 +136,7 @@ public class RunStateTest
         Round round = run.StartRound();
         round.UpdateSubmit(15);
 
-        run.EndRound(round);
+        run.EndRound();
 
         Assert.AreEqual(RoundStatus.Won, round.Status);
     }
@@ -315,32 +315,28 @@ public class RunStateTest
 
     // --- Guarding the active round ---
 
-    [Test]
-    public void EndRound_WithARoundTheRunDidNotStart_Throws()
-    {
-        var run = new RunState(3.00m, 1);
-        run.StartRound();
-
-        Assert.Throws<System.ArgumentException>(() => run.EndRound(new Round(10, 1)));
-    }
+    // These expect RunState.EndRound() to throw InvalidOperationException when
+    // there is no active round. It needs a guard at the top of EndRound:
+    //     if (activeRound == null) throw new System.InvalidOperationException(...);
+    // Without it, the call dies with a NullReferenceException instead.
 
     [Test]
     public void EndRound_BeforeAnyRoundStarted_Throws()
     {
         var run = new RunState(3.00m, 1);
 
-        Assert.Throws<System.ArgumentException>(() => run.EndRound(new Round(10, 1)));
+        Assert.Throws<System.InvalidOperationException>(() => run.EndRound());
     }
 
     [Test]
-    public void EndRound_TwiceForTheSameRound_Throws()
+    public void EndRound_Twice_Throws()
     {
         var run = new RunState(3.00m, 1);
         Round round = run.StartRound();
         round.UpdateSubmit(15);
-        run.EndRound(round);
+        run.EndRound();
 
-        Assert.Throws<System.ArgumentException>(() => run.EndRound(round));
+        Assert.Throws<System.InvalidOperationException>(() => run.EndRound());
         Assert.AreEqual(3.20m, run.CurrentGPA);
     }
 }

@@ -5,21 +5,20 @@ using TMPro;
 
 public class KeypadController : MonoBehaviour
 {
-    public GameObject GameScreen;
-    public GameObject ResultScreen;
-    public TMP_Text EquationDisplay, TargetScoreDisplay, CurrentAnsDisplay, SubsLeftDisplay, PassFailDisplay;
+    public event System.Action RoundEnded;
+    public TMP_Text EquationDisplay, CurrentAnsDisplay, TargetScoreDisplay, SubsLeftDisplay;
     public Button[] OperatorButtons, OperandButtons;
     private KeyHand hand;
     private Round round;
     private bool isNewEquation = true; // Flag to indicate if a new equation is being entered
     private readonly List<Token> currentTokens = new List<Token>();
 
-    void Start()
+    public void BeginRound(KeyHand keyHand, Round newRound)
     {
-        GameScreen.SetActive(true);
-        ResultScreen.SetActive(false);
-        hand = new KeyHand();
-        round = new Round(10, 3);
+        hand = keyHand;
+        round = newRound;
+        currentTokens.Clear();
+        isNewEquation = true;
         if (OperatorButtons.Length != hand.OperatorHandSize || OperandButtons.Length != hand.OperandHandSize)
             Debug.LogError("Button arrays do not match hand sizes.");
         RefreshAllStates();
@@ -77,8 +76,6 @@ public class KeypadController : MonoBehaviour
         {
             round.UpdateSubmit(result.Value);
             EquationDisplay.text = "Result: " + result.Value;
-            if (round.SubmissionsLeft <= 0)
-                EndRound();
         }
         else 
         {
@@ -90,11 +87,12 @@ public class KeypadController : MonoBehaviour
         hand.Refresh();
         RefreshAllStates();
 
+        if (round.SubmissionsLeft <= 0) RoundEnded?.Invoke();
     }
     public void OnTurnInPressed()
     {
         if (round.Status != RoundStatus.InProgress) return;
-        EndRound();
+        RoundEnded?.Invoke();
     }
     public void OnClearPressed()
     {
@@ -105,27 +103,7 @@ public class KeypadController : MonoBehaviour
         hand.UnspendAll();
         RefreshAllStates();
     }
-    // End the round and make TurnIn checks
-    // Assumes Status is InProgress to start
-    void EndRound()
-    {
-        round.UpdateStatus();
-        
-        if (round.Status == RoundStatus.Lost)
-        {
-            PassFailDisplay.text = "You Failed!";
-            Debug.Log("Lost GPA");
-        }
-        else if (round.Status == RoundStatus.Won)
-        {
-            PassFailDisplay.text = "You Passed!";
-            Debug.Log("Gain GPA");
-        } 
-        else Debug.LogError("Round Status cannot be inProgress after round end");
-        GameScreen.SetActive(false);
-        ResultScreen.SetActive(true);
-        // Go to shop
-    }
+
     // Update if buttons are spent and display text to match the tokens
     void RefreshAllStates()
     {
@@ -139,8 +117,8 @@ public class KeypadController : MonoBehaviour
             OperatorButtons[i].GetComponentInChildren<TMP_Text>().text = hand.GetOperator(i).Symbol;
             OperatorButtons[i].interactable = !hand.IsOperatorSpent(i);
         }
-        TargetScoreDisplay.text = "Target Score: " + round.TargetScore;
         CurrentAnsDisplay.text = "CurrentAns: " + round.CurrentAns;
+        TargetScoreDisplay.text = "Target Score: " + round.TargetScore;
         SubsLeftDisplay.text = "Submissions Left: " + round.SubmissionsLeft;
     }
     // Add text to equation display, if newEquation then replace text

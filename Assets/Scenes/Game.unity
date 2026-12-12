@@ -2958,6 +2958,57 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &673181565
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 673181566}
+  - component: {fileID: 673181567}
+  m_Layer: 0
+  m_Name: GameManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &673181566
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673181565}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 329.31366, y: 198.57475, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &673181567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 673181565}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abaf449125c8b7848a76b7e76d69b57f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Arithmophobia::GameManager
+  Keypad: {fileID: 846512930}
+  GameScreen: {fileID: 1571914683}
+  ResultScreen: {fileID: 445025269}
+  PassFailDisplay: {fileID: 1448954784}
+  RoundSummaryText: {fileID: 1423819568}
+  StartingGPA: 2.5
+  StartingSubmissions: 4
 --- !u!1 &697232682
 GameObject:
   m_ObjectHideFlags: 0
@@ -3294,13 +3345,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37c203eb97ebc7c418fecf293574ce56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Arithmophobia::KeypadController
-  GameScreen: {fileID: 1571914683}
-  ResultScreen: {fileID: 445025269}
   EquationDisplay: {fileID: 1555162191}
-  TargetScoreDisplay: {fileID: 672066090}
   CurrentAnsDisplay: {fileID: 1298768708}
+  TargetScoreDisplay: {fileID: 672066090}
   SubsLeftDisplay: {fileID: 1086590199}
-  PassFailDisplay: {fileID: 1448954784}
   OperatorButtons:
   - {fileID: 1003636565}
   - {fileID: 1906361922}
@@ -3811,7 +3859,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1024123895}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 673181567}
+        m_TargetAssemblyTypeName: GameManager, Arithmophobia
+        m_MethodName: OnContinuePressed
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1024123895
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5416,7 +5476,7 @@ GameObject:
   - component: {fileID: 1423819569}
   - component: {fileID: 1423819568}
   m_Layer: 5
-  m_Name: GPAChange
+  m_Name: RoundSummary
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6232,7 +6292,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1571914684}
   m_Layer: 5
-  m_Name: RoundScreen
+  m_Name: GameScreen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7233,3 +7293,4 @@ SceneRoots:
   - {fileID: 549434100}
   - {fileID: 1599517354}
   - {fileID: 846512931}
+  - {fileID: 673181566}

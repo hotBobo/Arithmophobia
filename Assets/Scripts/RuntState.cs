@@ -36,6 +36,17 @@ public struct RoundResult
     public decimal InitialChange;
     public bool Passed;
     public RunStatus RunStatus;
+
+    public string Display()
+    {
+        string display = "";
+        foreach (GPAChange change in Changes)
+        {
+            display += change.Amount.ToString("+0.00;-0.00") + " "; // Best way to do this apperantly
+        }
+        display += "\n" + InitialChange + " -> " + FinalChange;
+        return display;
+    }
 }
 public class RunState
 {
@@ -46,7 +57,7 @@ public class RunState
     public KeyHand CurrentHand { get; private set; }
     public RunStatus CurrentStatus { get; private set; }
     public TestSettings CurrentTestSettings { get; private set; }
-    private Round activeRound;
+    public Round activeRound { get; private set; }
     
     public RunState(decimal startingGPA, int startingSubmissions, int startingGradeLevel = 1, TestType startingTestType = TestType.Quiz, System.Random rng = null)
     {
@@ -69,14 +80,14 @@ public class RunState
     }
     // Ends the Round, setting activeRound to null,
     // and returning a RoundResult with GPA Changes
-    public RoundResult EndRound(Round round)
+    public RoundResult EndRound()
     {
-        if (round != activeRound) throw new System.ArgumentException("Wrong Round Open");
-        round.UpdateStatus(); // End round and update status
+        if (activeRound == null) throw new System.InvalidOperationException("No active round to end");
+        activeRound.UpdateStatus(); // End activeRound and update status
         // Create an fill in RoundResult
         RoundResult ActiveRoundResult = new RoundResult();
-        ActiveRoundResult.Passed = round.Status == RoundStatus.Won;
-        ActiveRoundResult.Changes = GPACalculator.GetGPAChanges(round.CurrentAns, round.TargetScore, round.SubmissionsLeft, ActiveRoundResult.Passed);
+        ActiveRoundResult.Passed = activeRound.Status == RoundStatus.Won;
+        ActiveRoundResult.Changes = GPACalculator.GetGPAChanges(activeRound.CurrentAns, activeRound.TargetScore, activeRound.SubmissionsLeft, ActiveRoundResult.Passed);
         ActiveRoundResult.InitialChange = GPACalculator.CalculateInitialGPAChange(ActiveRoundResult.Changes);
         ActiveRoundResult.FinalChange = GPACalculator.CalculateFinalGPAChange(ActiveRoundResult.InitialChange, CurrentTestSettings.CurrentTestType);
         // Final RunState changes
