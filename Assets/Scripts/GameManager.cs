@@ -8,12 +8,14 @@ public class GameManager : MonoBehaviour
     [Header("Screens")]
     public GameObject GameScreen;
     public GameObject ResultScreen;
+    public GameObject RunOverScreen;
     [Header("Text Fields")]
     public TMP_Text PassFailDisplay;
     public TMP_Text RoundSummaryText;
     public TMP_Text TestLevelDisplay;
     public TMP_Text GradeLevelDisplay;
     public TMP_Text GPADisplay;
+    public TMP_Text FinalGrade;
     [Header("Start Settings")]
     public float StartingGPA = 2.5f; // Unity has problem with decimal
     public int StartingSubmissions = 4;
@@ -34,6 +36,7 @@ public class GameManager : MonoBehaviour
     public void StartRound()
     {
         ResultScreen.SetActive(false);
+        RunOverScreen.SetActive(false);
         GameScreen.SetActive(true);
         Keypad.BeginRound(runState.CurrentHand, runState.StartRound());
         UpdateDisplays();
@@ -54,7 +57,12 @@ public class GameManager : MonoBehaviour
 
     public void OnContinuePressed() // Button
     {
-        if (runState.CurrentStatus == RunStatus.GameOver) return;
+        if (runState.CurrentStatus == RunStatus.GameOver)
+        {
+            FinalGrade.text = runState.GradeLevel.ToString();
+            RunOverScreen.SetActive(true);
+            return;
+        }
         StartRound();
     }
 
