@@ -21,6 +21,20 @@ public struct TestSettings
         int count = System.Enum.GetValues(typeof(TestType)).Length;
         return (TestType)((int)(CurrentTestType + 1) % count); // Goofy ahh wrap around
     }
+    public string GetTestType()
+    {
+        switch (CurrentTestType)
+        {
+            case TestType.Quiz:
+                return "Quiz";
+            case TestType.Exam:
+                return "Exam";
+            case TestType.Final:
+                return "Final";
+            default:
+                throw new System.ArgumentOutOfRangeException("Unknown TestType");
+        }
+    }
     public TestType CurrentTestType { get; private set; }
     public double TargetAnswer { get; private set; }
     private const double BaseVal = 10;

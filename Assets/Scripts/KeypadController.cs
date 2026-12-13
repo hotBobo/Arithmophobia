@@ -15,6 +15,7 @@ public class KeypadController : MonoBehaviour
 
     public void BeginRound(KeyHand keyHand, Round newRound)
     {
+        EquationDisplay.text = "";
         hand = keyHand;
         round = newRound;
         currentTokens.Clear();

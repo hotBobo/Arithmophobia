@@ -6,9 +6,14 @@ public class GameManager : MonoBehaviour
     [Header("Controllers")]
     public KeypadController Keypad;
     [Header("Screens")]
-    public GameObject GameScreen, ResultScreen;
+    public GameObject GameScreen;
+    public GameObject ResultScreen;
     [Header("Text Fields")]
-    public TMP_Text PassFailDisplay, RoundSummaryText;
+    public TMP_Text PassFailDisplay;
+    public TMP_Text RoundSummaryText;
+    public TMP_Text TestLevelDisplay;
+    public TMP_Text GradeLevelDisplay;
+    public TMP_Text GPADisplay;
     [Header("Start Settings")]
     public float StartingGPA = 2.5f; // Unity has problem with decimal
     public int StartingSubmissions = 4;
@@ -31,6 +36,7 @@ public class GameManager : MonoBehaviour
         ResultScreen.SetActive(false);
         GameScreen.SetActive(true);
         Keypad.BeginRound(runState.CurrentHand, runState.StartRound());
+        UpdateDisplays();
     }
 
     // End the round and make TurnIn checks
@@ -41,6 +47,7 @@ public class GameManager : MonoBehaviour
 
         PassFailDisplay.text = "You " + (roundResult.Passed ? "Passed!" : "Failed!");
         RoundSummaryText.text = roundResult.Display() + "\nGPA: " + runState.CurrentGPA.ToString("F2"); // Format
+        UpdateDisplays();
         GameScreen.SetActive(false);
         ResultScreen.SetActive(true);
     }
@@ -49,5 +56,12 @@ public class GameManager : MonoBehaviour
     {
         if (runState.CurrentStatus == RunStatus.GameOver) return;
         StartRound();
+    }
+
+    private void UpdateDisplays()
+    {
+        TestLevelDisplay.text = runState.CurrentTestSettings.GetTestType();
+        GradeLevelDisplay.text = runState.GradeLevel.ToString();
+        GPADisplay.text = runState.CurrentGPA.ToString("F2");
     }
 }

@@ -3007,6 +3007,9 @@ MonoBehaviour:
   ResultScreen: {fileID: 445025269}
   PassFailDisplay: {fileID: 1448954784}
   RoundSummaryText: {fileID: 1423819568}
+  TestLevelDisplay: {fileID: 357935391}
+  GradeLevelDisplay: {fileID: 1289985645}
+  GPADisplay: {fileID: 1966016674}
   StartingGPA: 2.5
   StartingSubmissions: 4
 --- !u!1 &697232682
