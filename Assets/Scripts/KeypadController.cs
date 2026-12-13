@@ -6,11 +6,20 @@ using TMPro;
 public class KeypadController : MonoBehaviour
 {
     public event System.Action RoundEnded;
-    public TMP_Text EquationDisplay, CurrentAnsDisplay, TargetScoreDisplay, SubsLeftDisplay;
-    public Button[] OperatorButtons, OperandButtons;
+    [Header("Text")]
+    public TMP_Text EquationDisplay;
+    public TMP_Text CurrentAnsDisplay;
+    public TMP_Text TargetScoreDisplay;
+    public TMP_Text SubsLeftDisplay;
+    [Header("Buttons")]
+    public Button ButtonPrefab;
+    public Transform OperatorContainer;
+    public Transform OperandContainer;
     private KeyHand hand;
     private Round round;
     private bool isNewEquation = true; // Flag to indicate if a new equation is being entered
+    private readonly List<Button> operatorButtons = new List<Button>();
+    private readonly List<Button> operandButtons = new List<Button>();
     private readonly List<Token> currentTokens = new List<Token>();
 
     public void BeginRound(KeyHand keyHand, Round newRound)
@@ -18,10 +27,21 @@ public class KeypadController : MonoBehaviour
         EquationDisplay.text = "";
         hand = keyHand;
         round = newRound;
+        operatorButtons.Clear();
+        operandButtons.Clear();
         currentTokens.Clear();
+        hand.UnspendAll();
+        hand.Refresh(true);
         isNewEquation = true;
-        if (OperatorButtons.Length != hand.OperatorHandSize || OperandButtons.Length != hand.OperandHandSize)
-            Debug.LogError("Button arrays do not match hand sizes.");
+        // Destroy old
+        foreach (Transform child in OperatorContainer)
+            Destroy(child.gameObject);
+        foreach (Transform child in OperandContainer)
+            Destroy(child.gameObject);
+        // Create new
+        CreateButtons(OperatorContainer, hand.OperatorHandSize, operatorButtons, OnOperatorPressed);
+        CreateButtons(OperandContainer, hand.OperandHandSize, operandButtons, OnOperandPressed);
+
         RefreshAllStates();
     }
     public void OnOperandPressed(int slot)
@@ -76,11 +96,11 @@ public class KeypadController : MonoBehaviour
         if (result.Status == EvaluationStatus.Success)
         {
             round.UpdateSubmit(result.Value);
-            EquationDisplay.text = "Result: " + result.Value;
+            EquationDisplay.text = "Res: " + result.Value;
         }
         else 
         {
-            EquationDisplay.text = "Error: " + result.ErrorMessage;
+            EquationDisplay.text = "Err: " + result.ErrorMessage;
             hand.UnspendAll();
         }
         currentTokens.Clear(); // Clear the current tokens after evaluation
@@ -108,15 +128,15 @@ public class KeypadController : MonoBehaviour
     // Update if buttons are spent and display text to match the tokens
     void RefreshAllStates()
     {
-        for(int i = 0; i < OperandButtons.Length; ++i)
+        for(int i = 0; i < operandButtons.Count; ++i)
         {
-            OperandButtons[i].GetComponentInChildren<TMP_Text>().text = hand.GetOperand(i).Symbol;
-            OperandButtons[i].interactable = !hand.IsOperandSpent(i);
+            operandButtons[i].GetComponentInChildren<TMP_Text>().text = hand.GetOperand(i).Symbol;
+            operandButtons[i].interactable = !hand.IsOperandSpent(i);
         }
-        for(int i = 0; i < OperatorButtons.Length; ++i)
+        for(int i = 0; i < operatorButtons.Count; ++i)
         {
-            OperatorButtons[i].GetComponentInChildren<TMP_Text>().text = hand.GetOperator(i).Symbol;
-            OperatorButtons[i].interactable = !hand.IsOperatorSpent(i);
+            operatorButtons[i].GetComponentInChildren<TMP_Text>().text = hand.GetOperator(i).Symbol;
+            operatorButtons[i].interactable = !hand.IsOperatorSpent(i);
         }
         CurrentAnsDisplay.text = "CurrentAns: " + round.CurrentAns;
         TargetScoreDisplay.text = "Target Score: " + round.TargetScore;
@@ -131,5 +151,15 @@ public class KeypadController : MonoBehaviour
             isNewEquation = false;
         }
         else EquationDisplay.text += text;
+    }
+    void CreateButtons(Transform container, int count, List<Button> list, System.Action<int> action)
+    {
+        for (int i = 0; i < count; ++i)
+        {
+            Button button = Instantiate(ButtonPrefab, container);
+            list.Add(button);
+            int slot = i; // Otherwise, these will all see the final value of i
+            button.onClick.AddListener(() => action(slot)); // For some reason, wan't something with no args
+        }
     }
 }

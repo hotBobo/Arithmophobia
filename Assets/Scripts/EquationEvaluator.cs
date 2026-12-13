@@ -100,7 +100,7 @@ public class EquationEvaluator
         }
         catch
         {
-            return EvaluationResult.Error(EvaluationStatus.SyntaxError, "Mismatched Parentheses or Invalid Syntax");
+            return EvaluationResult.Error(EvaluationStatus.SyntaxError, "Invalid Syntax");
         }
 
         // Compute final result
@@ -196,7 +196,7 @@ public class EquationEvaluator
                     case "*": stack.Push(a * b); break;
                     case "/":
                         if (System.Math.Abs(b) < 0.0000001)
-                            return EvaluationResult.Error(EvaluationStatus.DivideByZero, "Cannot divide by zero");
+                            return EvaluationResult.Error(EvaluationStatus.DivideByZero, "Divide by zero");
                         stack.Push(a / b);
                         break;
                     case "^": stack.Push(System.Math.Pow(a, b)); break;

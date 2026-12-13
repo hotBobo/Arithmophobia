@@ -1,17 +1,13 @@
 using System.Collections.Generic;
 
-public enum TestType
-{
-    Quiz,
-    Exam,
-    Final
-}
+public enum TestType { Quiz, Exam, Final }
 
 public enum BonusType
 {
     PassedTest,
     ExactScore,
     DoubleScore,
+    NegativeScore,
     UnusedSubmission,
     FailedTest
 }
@@ -21,26 +17,16 @@ public struct GPAChange
     public GPAChange(BonusType bonus)
     {
         Type = bonus;
-        switch (bonus)
+        Amount = bonus switch
         {
-            case BonusType.PassedTest:
-                Amount = 0.20m;
-                break;
-            case BonusType.ExactScore:
-                Amount = 0.30m;
-                break;
-            case BonusType.DoubleScore:
-                Amount = 0.20m;
-                break;
-            case BonusType.UnusedSubmission:
-                Amount = 0.05m;
-                break;
-            case BonusType.FailedTest:
-                Amount = -0.50m;
-                break;
-            default:
-                throw new System.ArgumentOutOfRangeException("Unknown BonusType");
-        }
+            BonusType.PassedTest => 0.20m,
+            BonusType.ExactScore => 0.20m,
+            BonusType.DoubleScore => 0.10m,
+            BonusType.NegativeScore => 0.10m,
+            BonusType.UnusedSubmission => 0.05m,
+            BonusType.FailedTest => -0.50m,
+            _ => throw new System.ArgumentOutOfRangeException("Unknown BonusType"),
+        };
     }
     public readonly BonusType Type;
     public readonly decimal Amount; // Floating point errors shenanagins
@@ -60,11 +46,14 @@ public static class GPACalculator
         }
         GPAChanges.Add(new GPAChange(BonusType.PassedTest));
 
-        if (System.Math.Abs(answerSubmitted - correctAnswer) < Tolerance.Margin)
+        if (System.Math.Abs(System.Math.Abs(answerSubmitted) - correctAnswer) < Tolerance.Margin)
             GPAChanges.Add(new GPAChange(BonusType.ExactScore));
 
-        else if (answerSubmitted >= (2 * correctAnswer) - Tolerance.Margin)
+        else if (System.Math.Abs(answerSubmitted) >= (2 * correctAnswer) - Tolerance.Margin)
             GPAChanges.Add(new GPAChange(BonusType.DoubleScore));
+
+        if (answerSubmitted < 0)
+            GPAChanges.Add(new GPAChange(BonusType.NegativeScore));
 
         for (int i = 0; i < submissionsLeft; ++i)
             GPAChanges.Add(new GPAChange(BonusType.UnusedSubmission));

@@ -62,13 +62,15 @@ public class KeyHand
         return operandHand[slot].IsSpent;
     }    
     // Replace all spent keys with Random one from MathPool
-    public void Refresh()
+    // If refreshAll true, then replaces all
+    public void Refresh(bool refreshAll = false)
     {
         foreach(KeySlot key in operatorHand)
-            if (key.IsSpent) key.Replace(operatorPool.DrawKey());
+            if (refreshAll || key.IsSpent) key.Replace(operatorPool.DrawKey());
         foreach(KeySlot key in operandHand)
-            if (key.IsSpent) key.Replace(operandPool.DrawKey());
+            if (refreshAll || key.IsSpent) key.Replace(operandPool.DrawKey());
     }
+    // Unspends every key in both hands
     public void UnspendAll()
     {
         foreach(KeySlot key in operatorHand)

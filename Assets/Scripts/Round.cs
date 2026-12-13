@@ -31,7 +31,7 @@ public class Round
     public void UpdateStatus()
     {
         if (Status != RoundStatus.InProgress) return;
-        if (CurrentAns >= TargetScore - Tolerance.Margin)
+        if (System.Math.Abs(CurrentAns) >= TargetScore - Tolerance.Margin)
             Status = RoundStatus.Won;
         else
             Status = RoundStatus.Lost;
