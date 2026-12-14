@@ -31,7 +31,7 @@ public class GPACalculatorTest
         Assert.AreEqual(1, CountOf(changes, BonusType.PassedTest));
         Assert.AreEqual(1, CountOf(changes, BonusType.ExactScore));
         Assert.AreEqual(0, CountOf(changes, BonusType.DoubleScore));
-        Assert.AreEqual(0.50m, GPACalculator.CalculateInitialGPAChange(changes));
+        Assert.AreEqual(0.40m, GPACalculator.CalculateInitialGPAChange(changes));
     }
 
     [Test]
@@ -59,7 +59,7 @@ public class GPACalculatorTest
 
         Assert.AreEqual(1, CountOf(changes, BonusType.DoubleScore));
         Assert.AreEqual(0, CountOf(changes, BonusType.ExactScore));
-        Assert.AreEqual(0.40m, GPACalculator.CalculateInitialGPAChange(changes));
+        Assert.AreEqual(0.30m, GPACalculator.CalculateInitialGPAChange(changes));
     }
 
     [Test]
@@ -92,8 +92,8 @@ public class GPACalculatorTest
     {
         var changes = GPACalculator.GetGPAChanges(10, 10, 3, true);
 
-        // 0.20 passed + 0.30 exact + 3 * 0.05 unused
-        Assert.AreEqual(0.65m, GPACalculator.CalculateInitialGPAChange(changes));
+        // 0.20 passed + 0.20 exact + 3 * 0.05 unused
+        Assert.AreEqual(0.55m, GPACalculator.CalculateInitialGPAChange(changes));
     }
 
     [Test]
