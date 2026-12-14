@@ -1,9 +1,11 @@
 // List of tokens with weight assosiacted to them to fill in the keys on a calc.
 using System.Collections.Generic;
 
-class WeightedEntry{
+public class WeightedEntry{
     public readonly Token EntryToken;
     public int Weight {get; private set;} // Apperantly this essentially makes it private for setting, just public for getting
+    // Increments the Weight of a key by i
+    // If i < 0 then decrements (but wont go under 0)
     public int IncrementWeight(int i)
     {
         int newWeight = Weight + i;
@@ -81,7 +83,7 @@ public class MathPool
         temp.AddKey(Token.CreateOperator("-"), 2);
         return temp;
     }
-    private readonly List<WeightedEntry> weightedKeys;
+    public readonly List<WeightedEntry> weightedKeys;
     private int totalWeight = 0;
     private readonly System.Random rng;
 }

@@ -78,10 +78,20 @@ public class KeyHand
         foreach(KeySlot key in operandHand)
             key.UnSpend();
     }
+    public void AddOperandSlot() 
+    {
+        ++OperandHandSize;
+        operandHand.Add(new KeySlot(operandPool.DrawKey()));
+    }
+    public void AddOperatorSlot() 
+    {
+        ++OperatorHandSize;
+        operatorHand.Add(new KeySlot(operatorPool.DrawKey()));
+    }
     public int OperatorHandSize {get; private set;} = 2;
     public int OperandHandSize {get; private set;} = 6;
     private List<KeySlot> operatorHand;
     private List<KeySlot> operandHand;
-    private MathPool operatorPool;
-    private MathPool operandPool;
+    public MathPool operatorPool;
+    public MathPool operandPool;
 }

@@ -23,17 +23,13 @@ public struct TestSettings
     }
     public string GetTestType()
     {
-        switch (CurrentTestType)
+        return CurrentTestType switch
         {
-            case TestType.Quiz:
-                return "Quiz";
-            case TestType.Exam:
-                return "Exam";
-            case TestType.Final:
-                return "Final";
-            default:
-                throw new System.ArgumentOutOfRangeException("Unknown TestType");
-        }
+            TestType.Quiz => "Quiz",
+            TestType.Exam => "Exam",
+            TestType.Final => "Final",
+            _ => throw new System.ArgumentOutOfRangeException("Unknown TestType"),
+        };
     }
     public TestType CurrentTestType { get; private set; }
     public double TargetAnswer { get; private set; }
@@ -72,13 +68,15 @@ public class RunState
     public RunStatus CurrentStatus { get; private set; }
     public TestSettings CurrentTestSettings { get; private set; }
     public Round activeRound { get; private set; }
+    public System.Random Rng { get; private set; }
     
     public RunState(decimal startingGPA, int startingSubmissions, int startingGradeLevel = 1, TestType startingTestType = TestType.Quiz, System.Random rng = null)
     {
         MaxSubmissions = startingSubmissions;
         GradeLevel = startingGradeLevel;
         CurrentGPA = startingGPA;
-        CurrentHand = new KeyHand(rng);
+        Rng = rng ?? new System.Random();
+        CurrentHand = new KeyHand(Rng);
         CurrentStatus = RunStatus.InProgress;
         CurrentTestSettings = new TestSettings(GradeLevel, startingTestType);
     }
@@ -123,6 +121,19 @@ public class RunState
         // Get new testSettings
         CurrentTestSettings = new TestSettings(GradeLevel, CurrentTestSettings.GetIncrementedTestType());
         return ActiveRoundResult;
+    }
+
+    public void Buy(ShopItem item)
+    {
+        if (item.CanApply(this))
+        {
+            CurrentGPA -= item.Cost;
+            item.Apply(this);
+        }
+        else
+        {
+            // Can't buy error
+        }
     }
 
     // Constants
