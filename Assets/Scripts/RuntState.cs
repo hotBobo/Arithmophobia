@@ -68,6 +68,8 @@ public class RunState
     public RunStatus CurrentStatus { get; private set; }
     public TestSettings CurrentTestSettings { get; private set; }
     public Round activeRound { get; private set; }
+    public Shop Shop { get; private set; } = new Shop();
+    public List<ShopItem> OwnedItems { get; private set; } = new List<ShopItem>();
     public System.Random Rng { get; private set; }
     
     public RunState(decimal startingGPA, int startingSubmissions, int startingGradeLevel = 1, TestType startingTestType = TestType.Quiz, System.Random rng = null)
@@ -123,17 +125,24 @@ public class RunState
         return ActiveRoundResult;
     }
 
-    public void Buy(ShopItem item)
+    // Buys an item, applies it's effect
+    // True if bought successfull, false otherwise
+    public bool Buy(ShopItem item)
     {
-        if (item.CanApply(this))
-        {
-            CurrentGPA -= item.Cost;
-            item.Apply(this);
-        }
-        else
-        {
-            // Can't buy error
-        }
+        if (!CanBuy(item)) return false;
+        CurrentGPA -= item.Cost;
+        item.Apply(this);
+        OwnedItems.Add(item);
+        return true;
+    }
+
+    public bool CanBuy(ShopItem item)
+    {
+        if (!Shop.Items.Contains(item)) return false;
+        if (OwnedItems.Contains(item)) return false;
+        if (!item.CanApply(this)) return false;
+        if (CurrentGPA - item.Cost <= 0) return false;
+        return true;
     }
 
     // Constants

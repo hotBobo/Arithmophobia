@@ -3,7 +3,41 @@ public enum ItemType { Passive, Active } // Will add Active if have more time
 
 public class Shop
 {
-    public List<ShopItem> Items;
+    // Catalogue to make items (factory)
+    // In goes RunState, Out comes ShopItem
+    private readonly List<System.Func<RunState, ShopItem>> catalog = new List<System.Func<RunState, ShopItem>>
+    {
+        run => new OperandSlot(),
+        run => new OperatorSlot(),
+        run => new RemoveOperand(run),
+        run => new RemoveOperator(run),
+    };
+    public List<ShopItem> Items { get; private set; } = new List<ShopItem>();
+
+    // Randomly stocks Items with count items
+    // True if fully restocked, false otherwise
+    public bool Restock(RunState run, int count)
+    {
+        Items.Clear();
+
+        // Shuffled copy of catalog
+        List<System.Func<RunState, ShopItem>> order = new List<System.Func<RunState, ShopItem>>(catalog);
+        for (int i = order.Count - 1; i > 0; --i)
+        {
+            int j = run.Rng.Next(i+1); // Random item from catalog
+            (order[i], order[j]) = (order[j], order[i]); // Swaps with i
+        }
+
+        // Actually stocks available items
+        foreach (var make in order)
+        {
+            if (Items.Count >= count) break; // We done
+            ShopItem item = make(run); // Create an item
+            if (item.IsAvailable(run)) Items.Add(item); // If said item IsAvailable then we good
+        }
+        if (Items.Count != count) return false;
+        return true;
+    }
 }
 
 // Abstract Item class (Nesty would be proud)
@@ -39,26 +73,53 @@ public class RemoveOperand : ShopItem
 {
     public RemoveOperand(RunState run)
     {
-        List<Token> possibleNumbers = new List<Token>();
+        List<Token> possibleOperands = new List<Token>();
         foreach (WeightedEntry entry in run.CurrentHand.operandPool.weightedKeys)
         {
             if (entry.Weight > 0)
-                possibleNumbers.Add(entry.EntryToken);
+                possibleOperands.Add(entry.EntryToken);
         }
-        int count = possibleNumbers.Count;
+        int count = possibleOperands.Count;
         if (count != 0)
         {
-            Operand = possibleNumbers[run.Rng.Next(count)];
+            Operand = possibleOperands[run.Rng.Next(count)];
             hasTarget = true;
         }
         else hasTarget = false;
     }
-    public override string Name => "Remove Number: " + Operand;
+    public override string Name => "Remove Operand: " + Operand.Symbol;
     public override ItemType Type => ItemType.Passive;
     public override decimal Cost => 0.40m;
     public override void Apply(RunState run) => run.CurrentHand.operandPool.AddKey(Operand, -1);
     public override bool CanApply(RunState run) => run.CurrentHand.operandPool.GetWeight(Operand) != 0;
     public override bool IsAvailable(RunState run) => hasTarget;
     public readonly Token Operand;
-    private bool hasTarget;
+    private readonly bool hasTarget;
+}
+public class RemoveOperator : ShopItem
+{
+    public RemoveOperator(RunState run)
+    {
+        List<Token> possibleOperators = new List<Token>();
+        foreach (WeightedEntry entry in run.CurrentHand.operatorPool.weightedKeys)
+        {
+            if (entry.Weight > 0)
+                possibleOperators.Add(entry.EntryToken);
+        }
+        int count = possibleOperators.Count;
+        if (count != 0)
+        {
+            Operator = possibleOperators[run.Rng.Next(count)];
+            hasTarget = true;
+        }
+        else hasTarget = false;
+    }
+    public override string Name => "Remove Operator: " + Operator.Symbol;
+    public override ItemType Type => ItemType.Passive;
+    public override decimal Cost => 0.40m;
+    public override void Apply(RunState run) => run.CurrentHand.operatorPool.AddKey(Operator, -1);
+    public override bool CanApply(RunState run) => run.CurrentHand.operatorPool.GetWeight(Operator) != 0;
+    public override bool IsAvailable(RunState run) => hasTarget;
+    public readonly Token Operator;
+    private readonly bool hasTarget;
 }
