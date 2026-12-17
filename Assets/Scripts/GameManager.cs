@@ -47,7 +47,7 @@ public class GameManager : MonoBehaviour
         RunOverScreen.SetActive(false);
         ShopScreen.SetActive(false);
         GameScreen.SetActive(true);
-        Keypad.BeginRound(runState.CurrentHand, runState.StartRound());
+        Keypad.BeginRound(runState.CurrentHand, runState.StartRound(), runState.RoundRules);
         UpdateDisplays();
     }
 

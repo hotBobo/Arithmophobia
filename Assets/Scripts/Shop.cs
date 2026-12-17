@@ -11,6 +11,7 @@ public class Shop
         run => new OperatorSlot(),
         run => new RemoveOperand(run),
         run => new RemoveOperator(run),
+        run => new AddMaxTokens(),
     };
     public List<ShopItem> Items { get; private set; } = new List<ShopItem>();
 
@@ -89,7 +90,7 @@ public class RemoveOperand : ShopItem
     }
     public override string Name => "Remove Operand: " + Operand.Symbol;
     public override ItemType Type => ItemType.Passive;
-    public override decimal Cost => 0.40m;
+    public override decimal Cost => 0.20m;
     public override void Apply(RunState run) => run.CurrentHand.operandPool.AddKey(Operand, -1);
     public override bool CanApply(RunState run) => run.CurrentHand.operandPool.GetWeight(Operand) != 0;
     public override bool IsAvailable(RunState run) => hasTarget;
@@ -116,10 +117,20 @@ public class RemoveOperator : ShopItem
     }
     public override string Name => "Remove Operator: " + Operator.Symbol;
     public override ItemType Type => ItemType.Passive;
-    public override decimal Cost => 0.40m;
+    public override decimal Cost => 0.30m;
     public override void Apply(RunState run) => run.CurrentHand.operatorPool.AddKey(Operator, -1);
     public override bool CanApply(RunState run) => run.CurrentHand.operatorPool.GetWeight(Operator) != 0;
     public override bool IsAvailable(RunState run) => hasTarget;
     public readonly Token Operator;
     private readonly bool hasTarget;
+}
+
+public class AddMaxTokens : ShopItem
+{
+    public override string Name => "+1 MaxToken";
+    public override ItemType Type => ItemType.Passive;
+    public override decimal Cost => 0.50m;
+    public override void Apply(RunState run) => run.AddMaxToken();
+    public override bool IsAvailable(RunState run) => run.RoundRules.MaxTokens < HardMaxTokens;
+    private const int HardMaxTokens = 9;
 }

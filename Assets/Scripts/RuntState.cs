@@ -58,25 +58,35 @@ public struct RoundResult
         return display;
     }
 }
+public struct EquationRules
+{
+    public EquationRules(int maxTokens)
+    {
+        MaxTokens = maxTokens;
+    }
+    public int MaxTokens { get; private set; }
+}
 public class RunState
 {
     // State of Run
     public int MaxSubmissions { get; private set; }
     public int GradeLevel { get; private set; }
     public decimal CurrentGPA { get; private set; }
+    public EquationRules RoundRules { get; private set; }
     public KeyHand CurrentHand { get; private set; }
     public RunStatus CurrentStatus { get; private set; }
     public TestSettings CurrentTestSettings { get; private set; }
-    public Round activeRound { get; private set; }
+    public Round ActiveRound { get; private set; }
     public Shop Shop { get; private set; } = new Shop();
     public List<ShopItem> OwnedItems { get; private set; } = new List<ShopItem>();
     public System.Random Rng { get; private set; }
     
-    public RunState(decimal startingGPA, int startingSubmissions, int startingGradeLevel = 1, TestType startingTestType = TestType.Quiz, System.Random rng = null)
+    public RunState(decimal startingGPA, int startingSubmissions, int startingGradeLevel = 1, TestType startingTestType = TestType.Quiz, System.Random rng = null, int startingMaxTokens = 4)
     {
         MaxSubmissions = startingSubmissions;
         GradeLevel = startingGradeLevel;
         CurrentGPA = startingGPA;
+        RoundRules = new EquationRules(startingMaxTokens);
         Rng = rng ?? new System.Random();
         CurrentHand = new KeyHand(Rng);
         CurrentStatus = RunStatus.InProgress;
@@ -90,23 +100,23 @@ public class RunState
     public Round StartRound()
     {
         if (CurrentStatus == RunStatus.GameOver) throw new System.InvalidOperationException("Round Started while Game Over");
-        return activeRound = new Round(CurrentTestSettings.TargetAnswer, MaxSubmissions);
+        return ActiveRound = new Round(CurrentTestSettings.TargetAnswer, MaxSubmissions);
     }
-    // Ends the Round, setting activeRound to null,
+    // Ends the Round, setting ActiveRound to null,
     // and returning a RoundResult with GPA Changes
     public RoundResult EndRound()
     {
-        if (activeRound == null) throw new System.InvalidOperationException("No active round to end");
-        activeRound.UpdateStatus(); // End activeRound and update status
+        if (ActiveRound == null) throw new System.InvalidOperationException("No active round to end");
+        ActiveRound.UpdateStatus(); // End ActiveRound and update status
         // Create an fill in RoundResult
         RoundResult ActiveRoundResult = new RoundResult();
-        ActiveRoundResult.Passed = activeRound.Status == RoundStatus.Won;
-        ActiveRoundResult.Changes = GPACalculator.GetGPAChanges(activeRound.CurrentAns, activeRound.TargetScore, activeRound.SubmissionsLeft, ActiveRoundResult.Passed);
+        ActiveRoundResult.Passed = ActiveRound.Status == RoundStatus.Won;
+        ActiveRoundResult.Changes = GPACalculator.GetGPAChanges(ActiveRound.CurrentAns, ActiveRound.TargetScore, ActiveRound.SubmissionsLeft, ActiveRoundResult.Passed);
         ActiveRoundResult.InitialChange = GPACalculator.CalculateInitialGPAChange(ActiveRoundResult.Changes);
         ActiveRoundResult.FinalChange = GPACalculator.CalculateFinalGPAChange(ActiveRoundResult.InitialChange, CurrentTestSettings.CurrentTestType);
         // Final RunState changes
         CurrentGPA += ActiveRoundResult.FinalChange;
-        activeRound = null;
+        ActiveRound = null;
 
         // Win/Lose Checks
         if (CurrentTestSettings.CurrentTestType == TestType.Final)
@@ -143,6 +153,11 @@ public class RunState
         if (!item.CanApply(this)) return false;
         if (CurrentGPA - item.Cost <= 0) return false;
         return true;
+    }
+
+    public void AddMaxToken()
+    {
+        RoundRules = new EquationRules(RoundRules.MaxTokens + 1);
     }
 
     // Constants
