@@ -58,13 +58,23 @@ public struct RoundResult
         return display;
     }
 }
-public struct EquationRules
+public class EquationRules
 {
-    public EquationRules(int maxTokens)
+    public EquationRules(int maxTokens, int maxNumberLength)
     {
         MaxTokens = maxTokens;
+        MaxDigits = maxNumberLength;
+    }
+    public void IncrementMaxTokens()
+    {
+        ++MaxTokens;
+    }
+    public void IncrementMaxDigits()
+    {
+        ++MaxDigits;
     }
     public int MaxTokens { get; private set; }
+    public int MaxDigits { get; private set; }
 }
 public class RunState
 {
@@ -81,12 +91,12 @@ public class RunState
     public List<ShopItem> OwnedItems { get; private set; } = new List<ShopItem>();
     public System.Random Rng { get; private set; }
     
-    public RunState(decimal startingGPA, int startingSubmissions, int startingGradeLevel = 1, TestType startingTestType = TestType.Quiz, System.Random rng = null, int startingMaxTokens = 4)
+    public RunState(decimal startingGPA, int startingSubmissions, int startingGradeLevel = 1, TestType startingTestType = TestType.Quiz, System.Random rng = null, int startingMaxTokens = 4, int startingDigits = 1)
     {
         MaxSubmissions = startingSubmissions;
         GradeLevel = startingGradeLevel;
         CurrentGPA = startingGPA;
-        RoundRules = new EquationRules(startingMaxTokens);
+        RoundRules = new EquationRules(startingMaxTokens, startingDigits);
         Rng = rng ?? new System.Random();
         CurrentHand = new KeyHand(Rng);
         CurrentStatus = RunStatus.InProgress;
@@ -153,11 +163,6 @@ public class RunState
         if (!item.CanApply(this)) return false;
         if (CurrentGPA - item.Cost <= 0) return false;
         return true;
-    }
-
-    public void AddMaxToken()
-    {
-        RoundRules = new EquationRules(RoundRules.MaxTokens + 1);
     }
 
     // Constants

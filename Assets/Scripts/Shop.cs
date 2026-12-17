@@ -12,6 +12,7 @@ public class Shop
         run => new RemoveOperand(run),
         run => new RemoveOperator(run),
         run => new AddMaxTokens(),
+        run => new AddMaxDigits(),
     };
     public List<ShopItem> Items { get; private set; } = new List<ShopItem>();
 
@@ -124,13 +125,21 @@ public class RemoveOperator : ShopItem
     public readonly Token Operator;
     private readonly bool hasTarget;
 }
-
 public class AddMaxTokens : ShopItem
 {
     public override string Name => "+1 MaxToken";
     public override ItemType Type => ItemType.Passive;
     public override decimal Cost => 0.50m;
-    public override void Apply(RunState run) => run.AddMaxToken();
+    public override void Apply(RunState run) => run.RoundRules.IncrementMaxTokens();
     public override bool IsAvailable(RunState run) => run.RoundRules.MaxTokens < HardMaxTokens;
     private const int HardMaxTokens = 9;
+}
+public class AddMaxDigits : ShopItem
+{
+    public override string Name => "+1 MaxDigit";
+    public override ItemType Type => ItemType.Passive;
+    public override decimal Cost => 0.50m;
+    public override void Apply(RunState run) => run.RoundRules.IncrementMaxDigits();
+    public override bool IsAvailable(RunState run) => run.RoundRules.MaxTokens < HardMaxDigits;
+    private const int HardMaxDigits = 6;
 }

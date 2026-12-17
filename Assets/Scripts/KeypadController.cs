@@ -16,10 +16,12 @@ public class KeypadController : MonoBehaviour
     public Button ButtonPrefab;
     public Transform OperatorContainer;
     public Transform OperandContainer;
+    public GameObject AreYouSurePopup;
     private KeyHand hand;
     private Round round;
     private EquationRules roundRules;
     private int tokensUsed;
+    private int digitsUsed;
     private bool isNewEquation = true; // Flag to indicate if a new equation is being entered
     private readonly List<Button> operatorButtons = new List<Button>();
     private readonly List<Button> operandButtons = new List<Button>();
@@ -27,11 +29,13 @@ public class KeypadController : MonoBehaviour
 
     public void BeginRound(KeyHand keyHand, Round newRound, EquationRules rules)
     {
+        AreYouSurePopup.SetActive(false);
         EquationDisplay.text = "";
         hand = keyHand;
         round = newRound;
         roundRules = rules;
         tokensUsed = 0;
+        digitsUsed = 0;
         operatorButtons.Clear();
         operandButtons.Clear();
         currentTokens.Clear();
@@ -51,7 +55,7 @@ public class KeypadController : MonoBehaviour
     }
     public void OnOperandPressed(int slot)
     {
-        if (!HasTokensLeft() || hand.IsOperandSpent(slot) || round.Status != RoundStatus.InProgress) return;
+        if (!HasTokensLeft() || !HasDigitsLeft() || hand.IsOperandSpent(slot) || round.Status != RoundStatus.InProgress) return;
         // Handle the digit button press event here
         if (currentTokens.Count > 0 && currentTokens[currentTokens.Count - 1].Type == TokenType.Number)
         {
@@ -62,6 +66,7 @@ public class KeypadController : MonoBehaviour
         }
         else currentTokens.Add(hand.GetOperand(slot)); // Add the new digit as a token
         ++tokensUsed;
+        ++digitsUsed;
         hand.SpendOperand(slot);
         AppendToDisplay(hand.GetOperand(slot).Symbol);
         RefreshAllStates();
@@ -71,6 +76,7 @@ public class KeypadController : MonoBehaviour
         if (!HasTokensLeft() || hand.IsOperatorSpent(slot) || round.Status != RoundStatus.InProgress) return;
         // Handle the operator button press event here
         ++tokensUsed;
+        digitsUsed = 0;
         hand.SpendOperator(slot);
         AppendToDisplay(hand.GetOperator(slot).Symbol);
         currentTokens.Add(hand.GetOperator(slot));
@@ -81,6 +87,7 @@ public class KeypadController : MonoBehaviour
         if (!HasTokensLeft() || round.Status != RoundStatus.InProgress) return;
         // Handle the ANS button press event here
         ++tokensUsed;
+        digitsUsed = 0;
         AppendToDisplay("ANS");
         currentTokens.Add(Token.CreateAns());
         RefreshAllStates();
@@ -89,6 +96,7 @@ public class KeypadController : MonoBehaviour
     {
         if (!HasTokensLeft() || round.Status != RoundStatus.InProgress) return;
         ++tokensUsed;
+        digitsUsed = 0;
         AppendToDisplay("(");
         currentTokens.Add(Token.CreateLeftParen());
         RefreshAllStates();
@@ -96,6 +104,7 @@ public class KeypadController : MonoBehaviour
     public void OnRParPressed()
     {
         if (round.Status != RoundStatus.InProgress) return;
+        digitsUsed = 0;
         AppendToDisplay(")");
         currentTokens.Add(Token.CreateRightParen());
     }  
@@ -115,6 +124,7 @@ public class KeypadController : MonoBehaviour
             hand.UnspendAll();
         }
         tokensUsed = 0;
+        digitsUsed = 0;
         currentTokens.Clear(); // Clear the current tokens after evaluation
         isNewEquation = true; // Reset the flag for a new equation
         hand.Refresh();
@@ -125,12 +135,28 @@ public class KeypadController : MonoBehaviour
     public void OnTurnInPressed()
     {
         if (round.Status != RoundStatus.InProgress) return;
+        if (round.CurrentAns < round.TargetScore)
+        {
+            AreYouSurePopup.SetActive(true);
+            return;
+        }
         RoundEnded?.Invoke();
+    }
+    public void ForceTurnIn()
+    {
+        if (round.Status != RoundStatus.InProgress) return;
+        AreYouSurePopup.SetActive(false);
+        RoundEnded?.Invoke();
+    }
+    public void DeclineTurnIn()
+    {
+        AreYouSurePopup.SetActive(false);
     }
     public void OnClearPressed()
     {
         if (round.Status != RoundStatus.InProgress) return;
         tokensUsed = 0;
+        digitsUsed = 0;
         currentTokens.Clear();
         isNewEquation = true;
         EquationDisplay.text = "";
@@ -141,13 +167,17 @@ public class KeypadController : MonoBehaviour
     {
         return tokensUsed < roundRules.MaxTokens;
     }
+    bool HasDigitsLeft()
+    {
+        return digitsUsed < roundRules.MaxDigits;
+    }
     // Update if buttons are spent and display text to match the tokens
     void RefreshAllStates()
     {
         for(int i = 0; i < operandButtons.Count; ++i)
         {
             operandButtons[i].GetComponentInChildren<TMP_Text>().text = hand.GetOperand(i).Symbol;
-            operandButtons[i].interactable = HasTokensLeft() && !hand.IsOperandSpent(i);
+            operandButtons[i].interactable = HasTokensLeft() && HasDigitsLeft() && !hand.IsOperandSpent(i);
         }
         for(int i = 0; i < operatorButtons.Count; ++i)
         {
